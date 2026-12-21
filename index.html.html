@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAI Access — Full Interactive Prototype</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            kai: {
+              primary: '#2D2A70',
+              primaryDark: '#211E55',
+              primarySoft: '#ECEBF7',
+              secondary: '#F37021',
+              secondaryHover: '#DC6117',
+              dark: '#1E293B',
+              muted: '#64748B',
+              light: '#E2E8F0',
+              bg: '#F8F9FA',
+              surface: '#FFFFFF',
+              success: '#10B981',
+              successSoft: '#ECFDF5',
+              warning: '#F59E0B',
+              warningSoft: '#FFFBEB',
+              error: '#EF4444',
+              errorSoft: '#FEF2F2',
+            },
+          },
+          boxShadow: {
+            phone: '0 25px 65px -15px rgba(45, 42, 112, 0.25), 0 0 0 10px #1E293B, 0 0 0 12px #334155',
+            card: '0 2px 12px rgba(30, 41, 59, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F8F9FA;
+      color: #1E293B;
+    }
+
+    /* Smooth screen transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ticket notch cutouts */
+    .ticket-notch-left,
+    .ticket-notch-right {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: #F8F9FA;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid #E2E8F0;
+    }
+    .ticket-notch-left { left: -12px; }
+    .ticket-notch-right { right: -12px; }
+
+    /* Scaled miniature preview frame */
+    .overview-frame {
+      width: 390px;
+      height: 780px;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .overview-card-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 2;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid #E2E8F0;
+      background: #F8F9FA;
+      transition: all 0.2s ease;
+    }
+    .overview-card:hover .overview-card-wrap {
+      border-color: #2D2A70;
+      box-shadow: 0 12px 26px -8px rgba(45, 42, 112, 0.22);
+      transform: translateY(-3px);
+    }
+
+    /* Toast animation */
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-active {
+      animation: toastPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-kai-bg text-kai-dark">
+
+  <!-- ===================== DESKTOP PRESENTATION HEADER ===================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-kai-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3">
+      <!-- Top Row: Title & Mode Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-kai-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="16" rx="3"></rect>
+              <path d="M4 11h16"></path>
+              <path d="M12 3v8"></path>
+              <path d="m8 19-2 3"></path>
+              <path d="m18 22-2-3"></path>
+              <circle cx="8" cy="15" r="1" fill="currentColor"></circle>
+              <circle cx="16" cy="15" r="1" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-kai-primary leading-tight">
+              KAI Access — Full Interactive Prototype
+            </h1>
+            <p class="text-xs text-kai-muted font-medium">
+              Complete End-to-End Flow • Plus Jakarta Sans • 9 Interactive Screens
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="inline-flex bg-kai-bg p-1 rounded-xl border border-kai-light self-start sm:self-auto">
+          <button
+            id="btnModeMobile"
+            onclick="setViewMode('mobile')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-kai-primary text-white shadow-sm"
+          >
+            Mobile Preview
+          </button>
+          <button
+            id="btnModeOverview"
+            onclick="setViewMode('overview')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-kai-muted hover:text-kai-primary"
+          >
+            Overview Semua Layar
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick-Jump Pill Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <span class="text-[11px] font-bold text-kai-muted uppercase tracking-wider shrink-0 mr-1">Modul:</span>
+        <div id="modulePillBar" class="flex items-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN WORKSPACE ===================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- MOBILE PREVIEW MODE -->
+    <section id="mobileViewSection" class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 lg:gap-12">
+
+      <!-- Realistic 390px Phone Frame -->
+      <div class="relative shrink-0 flex flex-col items-center">
+        <div
+          id="phoneFrame"
+          class="w-[360px] sm:w-[390px] h-[780px] bg-kai-bg rounded-[42px] shadow-phone overflow-hidden flex flex-col relative"
+        >
+          <!-- Status Bar -->
+          <div class="h-8 bg-kai-primary px-6 flex items-center justify-between text-white text-[11px] font-semibold shrink-0 select-none z-20">
+            <span>09:41</span>
+            <div class="w-20 h-4 bg-black/30 rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.97 12 12 12C14.03 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z"/></svg>
+              <div class="w-5 h-2.5 border border-white/80 rounded-sm p-[1px] flex items-center">
+                <div class="bg-white h-full w-3/4 rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Screen Content -->
+          <div id="mobileScreenRoot" class="flex-1 flex flex-col overflow-hidden bg-kai-bg relative">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Home Indicator -->
+          <div class="h-5 bg-white border-t border-kai-light/50 flex items-center justify-center shrink-0 z-20">
+            <div class="w-28 h-1 bg-slate-300 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: All Screens Quick Jump & Design System Summary -->
+      <aside class="w-full max-w-md lg:max-w-xs flex flex-col gap-4">
+        <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-kai-dark">Daftar Layar (9)</h2>
+            <span id="screenCounterBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-kai-primarySoft text-kai-primary">
+              home
+            </span>
+          </div>
+          <div id="quickScreenList" class="grid grid-cols-1 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card">
+          <h3 class="text-xs font-bold text-kai-dark uppercase tracking-wider mb-2.5">Color Palette</h3>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#2D2A70] shrink-0"></span><span class="font-medium text-kai-muted">#2D2A70</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#F37021] shrink-0"></span><span class="font-medium text-kai-muted">#F37021</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#10B981] shrink-0"></span><span class="font-medium text-kai-muted">#10B981</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#F59E0B] shrink-0"></span><span class="font-medium text-kai-muted">#F59E0B</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#EF4444] shrink-0"></span><span class="font-medium text-kai-muted">#EF4444</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-[#1E293B] shrink-0"></span><span class="font-medium text-kai-muted">#1E293B</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- OVERVIEW MODE (GRID OF ALL SCREENS) -->
+    <section id="overviewSection" class="hidden">
+      <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-kai-dark">Overview Semua Layar</h2>
+          <p class="text-sm text-kai-muted">Klik salah satu layar miniature di bawah untuk langsung membukanya di Mobile Preview.</p>
+        </div>
+        <button
+          onclick="setViewMode('mobile')"
+          class="text-xs font-bold text-kai-secondary hover:underline self-start sm:self-auto"
+        >
+          ← Kembali ke Mobile Preview
+        </button>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-kai-dark text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 whitespace-nowrap"
+  >
+    <span class="w-2 h-2 rounded-full bg-kai-success shrink-0"></span>
+    <span id="toastMessage">Berhasil!</span>
+  </div>
+
+  <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
+  <script>
+    // ---------- Data & State ----------
+    const SCREENS = [
+      { id: 'home', module: 1, title: 'Beranda', label: '1. Beranda' },
+      { id: 'schedule', module: 2, title: 'Jadwal Kereta', label: '2. Jadwal Kereta' },
+      { id: 'passenger', module: 3, title: 'Detail Penumpang', label: '3a. Detail Penumpang' },
+      { id: 'seats', module: 3, title: 'Pilih Kursi', label: '3b. Pilih Kursi' },
+      { id: 'checkout', module: 3, title: 'Checkout & Pembayaran', label: '3c. Checkout' },
+      { id: 'waiting', module: 4, title: 'Menunggu Pembayaran', label: '4a. Menunggu Bayar' },
+      { id: 'tickets', module: 4, title: 'Tiket & Transaksi', label: '4b. Riwayat Tiket' },
+      { id: 'boarding', module: 5, title: 'E-Boarding Pass', label: '5a. Boarding Pass' },
+      { id: 'travelinfo', module: 5, title: 'Info Perjalanan', label: '5b. Status Kereta' },
+    ];
+
+    const MODULES = [
+      { id: 1, label: '1. Beranda', screen: 'home' },
+      { id: 2, label: '2. Cari & Jadwal', screen: 'schedule' },
+      { id: 3, label: '3. Pemesanan', screen: 'passenger' },
+      { id: 4, label: '4. Pembayaran', screen: 'waiting' },
+      { id: 5, label: '5. Tiket & Info Perjalanan', screen: 'boarding' },
+    ];
+
+    const TRAINS = [
+      {
+        id: 'argo-parahyangan',
+        name: 'Argo Parahyangan',
+        code: 'KA 36',
+        classType: 'Eksekutif',
+        dep: '09:00',
+        arr: '12:05',
+        duration: '3j 05m',
+        price: 250000,
+        seatsLeft: 18,
+        seatBadge: 'Tersedia',
+        seatBadgeClass: 'bg-emerald-50 text-[#10B981] border-emerald-200',
+      },
+      {
+        id: 'parahyangan-tambahan',
+        name: 'Parahyangan Tambahan',
+        code: 'KA 52F',
+        classType: 'Eksekutif',
+        dep: '11:30',
+        arr: '14:18',
+        duration: '2j 48m',
+        price: 275000,
+        seatsLeft: 3,
+        seatBadge: 'Sisa 3 kursi',
+        seatBadgeClass: 'bg-amber-50 text-[#F59E0B] border-amber-200',
+      },
+      {
+        id: 'serayu',
+        name: 'Serayu',
+        code: 'KA 252',
+        classType: 'Ekonomi',
+        dep: '09:25',
+        arr: '13:10',
+        duration: '3j 45m',
+        price: 67000,
+        seatsLeft: 24,
+        seatBadge: 'Tersedia',
+        seatBadgeClass: 'bg-emerald-50 text-[#10B981] border-emerald-200',
+      },
+      {
+        id: 'ciremai-express',
+        name: 'Ciremai Ekspres',
+        code: 'KA 144',
+        classType: 'Ekonomi',
+        dep: '14:00',
+        arr: '17:20',
+        duration: '3j 20m',
+        price: 135000,
+        seatsLeft: 2,
+        seatBadge: 'Sisa 2 kursi',
+        seatBadgeClass: 'bg-amber-50 text-[#F59E0B] border-amber-200',
+      },
+    ];
+
+    const OCCUPIED_SEATS = {
+      'Eksekutif 1': ['1A', '1B', '2C', '3D', '4B', '5A', '5D', '6C'],
+      'Eksekutif 2': ['1C', '2A', '2B', '3C', '4C', '5B', '6A', '6D'],
+    };
+
+    const state = {
+      currentScreen: 'home',
+      viewMode: 'mobile',
+      serviceType: 'antarkota',
+      origin: { code: 'GMR', name: 'Gambir' },
+      destination: { code: 'BD', name: 'Bandung' },
+      date: 'Rab, 23 Des 2026',
+      passengers: '1 Dewasa',
+      scheduleFilter: 'Semua',
+      selectedTrain: TRAINS[0],
+      sameAsBooker: true,
+      passengerName: 'Muhammad Alfin',
+      passengerNik: '3174082209980001',
+      bookerEmail: 'alfin.kai@gmail.com',
+      bookerPhone: '081234567890',
+      selectedWagon: 'Eksekutif 1',
+      selectedSeat: '4A',
+      useRailpoin: false,
+      paymentMethod: 'bca',
+      countdownSec: 23 * 3600 + 59 * 60 + 59,
+      countdownTimer: null,
+      orderStatus: 'menunggu', // 'menunggu' | 'berhasil'
+      ticketFilter: 'Semua',
+      orderId: 'ID-11122333-010101',
+      vaNumber: '8801 2345 6789 0123',
+    };
+
+    // ---------- Utility Functions ----------
+    function formatRupiah(num) {
+      return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function getDiscountAmount() {
+      return state.useRailpoin ? 25000 : 0;
+    }
+
+    function getTotalPrice() {
+      return Math.max(0, state.selectedTrain.price - getDiscountAmount());
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-active');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-active');
+      }, 2600);
+    }
+
+    function copyText(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin!`);
+      } catch (e) {
+        showToast(`Disalin: ${text}`);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function formatHMS(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    // ---------- SVG Generators ----------
+    function getQRCodeSVG() {
+      const pattern = [
+        '111111101011111',
+        '100000100110001',
+        '101110101010101',
+        '101110100110101',
+        '101110101110101',
+        '100000100010001',
+        '111111101011111',
+        '000000001100000',
+        '110101110110101',
+        '011010011001010',
+        '101101101011101',
+        '111111101000110',
+        '100000101110101',
+        '101110100101011',
+        '111111101010101',
+      ];
+      let rects = '';
+      const size = 9;
+      const offset = 15;
+      pattern.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === '1') {
+            rects += `<rect x="${offset + c * size}" y="${offset + r * size}" width="${size - 0.5}" height="${size - 0.5}" rx="1.2" fill="#1E293B"/>`;
+          }
+        }
+      });
+      return `
+        <svg viewBox="0 0 165 165" class="w-36 h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">
+          <rect width="165" height="165" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+          ${rects}
+          <rect x="66.5" y="66.5" width="32" height="32" rx="6" fill="#2D2A70"/>
+          <text x="82.5" y="86.5" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif">KAI</text>
+        </svg>
+      `;
+    }
+
+    function getBarcodeSVG() {
+      const bars = [3,1,2,1,1,3,2,1,1,2,3,1,2,1,1,3,1,2,1,1,2,3,1,2,2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1,1,3,1,2];
+      let x = 6;
+      let rects = '';
+      bars.forEach((w, i) => {
+        if (i % 2 === 0) rects += `<rect x="${x}" y="2" width="${w * 2}" height="46" fill="#1E293B"/>`;
+        x += w * 2.2;
+      });
+      return `<svg viewBox="0 0 ${x + 6} 50" class="w-full h-12" preserveAspectRatio="none">${rects}</svg>`;
+    }
+
+    // ---------- Shared Mobile Components ----------
+    function renderAppBar(title, subtitle = '', backScreen = null) {
+      return `
+        <div class="bg-kai-primary text-white px-4 py-3 flex items-center gap-3 shrink-0 shadow-sm">
+          ${backScreen ? `
+            <button onclick="goToScreen('${backScreen}')" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0" aria-label="Kembali">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+          ` : ''}
+          <div class="min-w-0">
+            <h2 class="text-[15px] font-bold leading-tight truncate">${title}</h2>
+            ${subtitle ? `<p class="text-[11px] text-indigo-200 truncate">${subtitle}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomNav(activeKey) {
+      const items = [
+        { key: 'home', label: 'Beranda', icon: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>` },
+        { key: 'schedule', label: 'Jadwal', icon: `<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>` },
+        { key: 'tickets', label: 'Tiket Saya', icon: `<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>` },
+        { key: 'travelinfo', label: 'Info', icon: `<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>` },
+        { key: 'akun', label: 'Akun', icon: `<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>` },
+      ];
+      return `
+        <nav class="bg-white border-t border-kai-light px-2 py-2 flex items-center justify-around shrink-0">
+          ${items.map(item => {
+            const active = activeKey === item.key;
+            const clickAction = item.key === 'akun'
+              ? `showToast('Profil: Muhammad Alfin • Railpoin 1.250')`
+              : `goToScreen('${item.key}')`;
+            return `
+              <button onclick="${clickAction}" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition-colors ${active ? 'text-kai-primary' : 'text-kai-muted hover:text-kai-primary'}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${active && item.key === 'home' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+                <span class="text-[10px] ${active ? 'font-bold' : 'font-medium'}">${item.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    // ---------- Screen Templates ----------
+    function getScreenHTML(screenId, isOverview = false) {
+      const total = getTotalPrice();
+      const discount = getDiscountAmount();
+
+      switch (screenId) {
+        // 1. BERANDA (HOMEPAGE)
+        case 'home':
+          return `
+            <div class="flex-1 overflow-y-auto phone-scroll bg-kai-bg">
+              <!-- Primary Header -->
+              <div class="bg-kai-primary text-white px-4 pt-4 pb-10 rounded-b-[28px] relative">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <p class="text-xs text-indigo-200 font-medium">Selamat Pagi,</p>
+                    <h2 class="text-lg font-bold tracking-tight">Halo, Alfin!</h2>
+                  </div>
+                  <button onclick="showToast('Tidak ada notifikasi baru')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center relative">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="w-2 h-2 rounded-full bg-kai-secondary absolute top-2 right-2"></span>
+                  </button>
+                </div>
+
+                <!-- KAIPay / Railpoin Balance Card -->
+                <div class="bg-white/12 backdrop-blur-sm border border-white/20 rounded-2xl p-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white text-kai-primary flex items-center justify-center">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-indigo-200 font-medium">KAIPay</div>
+                      <div class="text-sm font-bold">Rp250.000</div>
+                    </div>
+                  </div>
+                  <div class="h-7 w-[1px] bg-white/20"></div>
+                  <div class="flex items-center gap-2.5 pr-1">
+                    <div class="w-8 h-8 rounded-lg bg-kai-secondary text-white flex items-center justify-center">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-indigo-200 font-medium">Railpoin</div>
+                      <div class="text-sm font-bold">1.250 Poin</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search Card overlapping header -->
+              <div class="px-4 -mt-6 relative z-10 space-y-4 pb-5">
+                <div class="bg-white rounded-2xl border border-kai-light shadow-card p-3.5 space-y-3">
+                  <!-- Service Selector Tabs -->
+                  <div class="grid grid-cols-2 bg-kai-bg p-1 rounded-xl border border-kai-light">
+                    <button onclick="setServiceType('antarkota')" class="py-1.5 rounded-lg text-xs font-bold transition-all ${state.serviceType === 'antarkota' ? 'bg-kai-primary text-white shadow-sm' : 'text-kai-muted'}">Antarkota</button>
+                    <button onclick="setServiceType('lokal')" class="py-1.5 rounded-lg text-xs font-bold transition-all ${state.serviceType === 'lokal' ? 'bg-kai-primary text-white shadow-sm' : 'text-kai-muted'}">Lokal / Commuter</button>
+                  </div>
+
+                  <!-- Origin / Destination with Swap -->
+                  <div class="relative border border-kai-light rounded-xl p-3 flex items-center justify-between bg-kai-bg/40">
+                    <div class="w-[42%]">
+                      <div class="text-[10px] text-kai-muted font-medium">Dari</div>
+                      <div class="text-xs font-extrabold text-kai-primary truncate">${state.origin.code} - ${state.origin.name}</div>
+                    </div>
+                    <button onclick="swapRoute()" class="w-8 h-8 rounded-full bg-white border border-kai-light text-kai-secondary shadow-sm flex items-center justify-center hover:bg-orange-50 active:scale-95 transition-all shrink-0" aria-label="Tukar Rute">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                    </button>
+                    <div class="w-[42%] text-right">
+                      <div class="text-[10px] text-kai-muted font-medium">Ke</div>
+                      <div class="text-xs font-extrabold text-kai-primary truncate">${state.destination.code} - ${state.destination.name}</div>
+                    </div>
+                  </div>
+
+                  <!-- Date & Passenger -->
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="border border-kai-light rounded-xl p-2.5">
+                      <div class="text-[10px] text-kai-muted font-medium">Tanggal Pergi</div>
+                      <div class="text-xs font-bold text-kai-dark mt-0.5">${state.date}</div>
+                    </div>
+                    <div class="border border-kai-light rounded-xl p-2.5">
+                      <div class="text-[10px] text-kai-muted font-medium">Penumpang</div>
+                      <div class="text-xs font-bold text-kai-dark mt-0.5">${state.passengers}</div>
+                    </div>
+                  </div>
+
+                  <!-- CTA Button -->
+                  <button onclick="goToScreen('schedule')" class="w-full py-3 rounded-xl bg-kai-secondary hover:bg-kai-secondaryHover text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
+                    Cari Tiket
+                  </button>
+
+                  <!-- Quick Route Chips -->
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                    ${[
+                      { o: 'GMR', on: 'Gambir', d: 'BD', dn: 'Bandung' },
+                      { o: 'PSE', on: 'Pasar Senen', d: 'LPN', dn: 'Lempuyangan' },
+                      { o: 'GMR', on: 'Gambir', d: 'SGU', dn: 'Surabaya Gubeng' },
+                    ].map(r => `
+                      <button onclick="applyQuickRoute('${r.o}','${r.on}','${r.d}','${r.dn}')" class="px-2.5 py-1 rounded-full bg-kai-primarySoft text-kai-primary text-[11px] font-bold shrink-0 hover:bg-kai-primary hover:text-white transition-colors">
+                        ${r.o} → ${r.d}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Layanan Lainnya 4-Column Grid -->
+                <div>
+                  <h3 class="text-sm font-bold text-kai-dark mb-2.5">Layanan Lainnya</h3>
+                  <div class="grid grid-cols-4 gap-2 text-center">
+                    ${[
+                      { label: 'KA Bandara', bg: 'bg-sky-50 text-sky-600', icon: `<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>` },
+                      { label: 'KAI Wisata', bg: 'bg-orange-50 text-kai-secondary', icon: `<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>` },
+                      { label: 'Railfood', bg: 'bg-emerald-50 text-kai-success', icon: `<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>` },
+                      { label: 'Hotel', bg: 'bg-indigo-50 text-kai-primary', icon: `<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-8h6v8"/>` },
+                    ].map(s => `
+                      <button onclick="showToast('Membuka layanan ${s.label}')" class="bg-white rounded-xl border border-kai-light p-2.5 flex flex-col items-center gap-1.5 hover:border-kai-primary transition-colors">
+                        <div class="w-9 h-9 rounded-lg ${s.bg} flex items-center justify-center">
+                          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
+                        </div>
+                        <span class="text-[10px] font-semibold text-kai-dark leading-tight">${s.label}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Promo Scrollable Cards -->
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-kai-dark">Promo Spesial</h3>
+                    <button onclick="showToast('Menampilkan semua promo')" class="text-[11px] font-bold text-kai-secondary">Lihat Semua</button>
+                  </div>
+                  <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                    <div class="min-w-[230px] rounded-2xl bg-gradient-to-r from-kai-primary to-indigo-600 text-white p-3.5 shrink-0">
+                      <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">NATARU 2026</span>
+                      <div class="text-sm font-extrabold mt-2">Diskon 25% Eksekutif</div>
+                      <p class="text-[11px] text-indigo-100 mt-0.5">Kode: KAIHEBAT26</p>
+                    </div>
+                    <div class="min-w-[230px] rounded-2xl bg-gradient-to-r from-kai-secondary to-amber-500 text-white p-3.5 shrink-0">
+                      <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">KAIPAY</span>
+                      <div class="text-sm font-extrabold mt-2">Cashback s/d Rp50.000</div>
+                      <p class="text-[11px] text-orange-100 mt-0.5">Tanpa minimum transaksi</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${renderBottomNav('home')}
+          `;
+
+        // 2. JADWAL KERETA (SEARCH RESULTS)
+        case 'schedule': {
+          let list = [...TRAINS];
+          if (state.scheduleFilter === 'Eksekutif') list = list.filter(t => t.classType === 'Eksekutif');
+          if (state.scheduleFilter === 'Ekonomi') list = list.filter(t => t.classType === 'Ekonomi');
+          if (state.scheduleFilter === 'Termurah') list.sort((a, b) => a.price - b.price);
+          if (state.scheduleFilter === 'Tercepat') list.sort((a, b) => a.duration.localeCompare(b.duration));
+
+          return `
+            ${renderAppBar(`${state.origin.name} → ${state.destination.name}`, `${state.date} • ${state.passengers}`, 'home')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-3">
+              <!-- Filter & Sort Chips -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                ${['Semua', 'Eksekutif', 'Ekonomi', 'Termurah', 'Tercepat'].map(f => `
+                  <button onclick="setScheduleFilter('${f}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition-all ${
+                    state.scheduleFilter === f
+                      ? 'bg-kai-primary text-white border-kai-primary'
+                      : 'bg-white text-kai-muted border-kai-light hover:border-kai-primary'
+                  }">${f}</button>
+                `).join('')}
+              </div>
+
+              <!-- Train Cards -->
+              <div class="space-y-3">
+                ${list.map(t => `
+                  <div onclick="selectTrain('${t.id}')" class="bg-white rounded-2xl border border-kai-light p-4 shadow-card cursor-pointer hover:border-kai-primary active:scale-[0.99] transition-all space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="text-sm font-bold text-kai-dark">${t.name}</h3>
+                          <span class="text-[10px] font-bold bg-kai-primarySoft text-kai-primary px-2 py-0.5 rounded-full">${t.classType}</span>
+                        </div>
+                        <p class="text-[11px] text-kai-muted mt-0.5">${t.code}</p>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${t.seatBadgeClass} shrink-0">
+                        ${t.seatBadge}
+                      </span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                      <div>
+                        <div class="text-base font-extrabold text-kai-dark">${t.dep}</div>
+                        <div class="text-[11px] font-semibold text-kai-muted">${state.origin.code}</div>
+                      </div>
+                      <div class="flex-1 px-3 text-center">
+                        <div class="text-[10px] font-medium text-kai-muted">${t.duration}</div>
+                        <div class="h-[2px] border-t-2 border-dashed border-kai-light my-1"></div>
+                        <div class="text-[10px] text-kai-primary font-semibold">Langsung</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-base font-extrabold text-kai-dark">${t.arr}</div>
+                        <div class="text-[11px] font-semibold text-kai-muted">${state.destination.code}</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2.5 border-t border-kai-light">
+                      <span class="text-[11px] text-kai-muted">Harga per orang</span>
+                      <span class="text-base font-extrabold text-kai-secondary">${formatRupiah(t.price)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            ${renderBottomNav('schedule')}
+          `;
+        }
+
+        // 3a. DETAIL PENUMPANG
+        case 'passenger':
+          return `
+            ${renderAppBar('Detail Pemesanan', '1/3 • Data Penumpang', 'schedule')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <!-- Summary Card -->
+              <div class="bg-white rounded-2xl border border-kai-light p-3.5 shadow-card flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-kai-primary">${state.selectedTrain.name}</div>
+                  <div class="text-[11px] text-kai-muted mt-0.5">${state.origin.code} → ${state.destination.code} • ${state.selectedTrain.dep} WIB</div>
+                </div>
+                <span class="text-xs font-bold text-kai-secondary">${formatRupiah(state.selectedTrain.price)}</span>
+              </div>
+
+              <!-- Data Pemesan -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-3">
+                <h3 class="text-xs font-bold text-kai-dark uppercase tracking-wider">Data Pemesan</h3>
+                <div>
+                  <label class="text-[11px] font-semibold text-kai-muted">Nama Lengkap</label>
+                  <input type="text" value="${state.passengerName}" oninput="state.passengerName=this.value" class="w-full mt-1 px-3 py-2 text-xs font-semibold rounded-xl border border-kai-light focus:outline-none focus:border-kai-primary" />
+                </div>
+                <div class="grid grid-cols-1 gap-2.5">
+                  <div>
+                    <label class="text-[11px] font-semibold text-kai-muted">Email</label>
+                    <input type="email" value="${state.bookerEmail}" class="w-full mt-1 px-3 py-2 text-xs font-semibold rounded-xl border border-kai-light focus:outline-none focus:border-kai-primary" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-kai-muted">No. HP</label>
+                    <input type="tel" value="${state.bookerPhone}" class="w-full mt-1 px-3 py-2 text-xs font-semibold rounded-xl border border-kai-light focus:outline-none focus:border-kai-primary" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Penumpang -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold text-kai-dark uppercase tracking-wider">Data Penumpang</h3>
+                  <button onclick="state.sameAsBooker=!state.sameAsBooker; renderMobileScreen(false);" class="flex items-center gap-1.5 text-[11px] font-semibold text-kai-primary">
+                    <span class="w-8 h-4.5 rounded-full p-0.5 flex items-center transition-colors ${state.sameAsBooker ? 'bg-kai-primary' : 'bg-slate-300'}">
+                      <span class="w-3.5 h-3.5 bg-white rounded-full transition-transform ${state.sameAsBooker ? 'translate-x-3.5' : 'translate-x-0'}"></span>
+                    </span>
+                    Sama dgn pemesan
+                  </button>
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-kai-muted">NIK / No. KTP</label>
+                  <input type="text" value="${state.passengerNik}" class="w-full mt-1 px-3 py-2 text-xs font-semibold rounded-xl border border-kai-light focus:outline-none focus:border-kai-primary" />
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-kai-light shrink-0">
+              <button onclick="goToScreen('seats')" class="w-full py-3.5 rounded-xl bg-kai-secondary hover:bg-kai-secondaryHover text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
+                Pilih Kursi
+              </button>
+            </div>
+          `;
+
+        // 3b. INTERACTIVE SEAT MAP
+        case 'seats': {
+          const occupied = OCCUPIED_SEATS[state.selectedWagon] || [];
+          const rows = [1, 2, 3, 4, 5, 6];
+          return `
+            ${renderAppBar('Pilih Kursi', `2/3 • ${state.selectedTrain.name}`, 'passenger')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <!-- Wagon Selector -->
+              <div class="grid grid-cols-2 gap-2">
+                ${['Eksekutif 1', 'Eksekutif 2'].map(w => `
+                  <button onclick="state.selectedWagon='${w}'; renderMobileScreen(false);" class="py-2.5 rounded-xl text-xs font-bold border-2 transition-all ${
+                    state.selectedWagon === w
+                      ? 'border-kai-primary bg-kai-primarySoft text-kai-primary'
+                      : 'border-kai-light bg-white text-kai-muted'
+                  }">${w}</button>
+                `).join('')}
+              </div>
+
+              <!-- Legend -->
+              <div class="flex items-center justify-around text-[11px] font-semibold text-kai-muted bg-white p-2.5 rounded-xl border border-kai-light">
+                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-slate-300 bg-white"></span>Tersedia</div>
+                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-kai-primary"></span>Dipilih</div>
+                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-200"></span>Terisi</div>
+              </div>
+
+              <!-- 2-2 Seat Layout -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card">
+                <div class="grid grid-cols-5 gap-2 text-center text-[11px] font-bold text-kai-muted mb-2">
+                  <span>A</span><span>B</span><span></span><span>C</span><span>D</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${rows.map(r => {
+                    const seatBtn = (col) => {
+                      const code = `${r}${col}`;
+                      const isOcc = occupied.includes(code);
+                      const isSel = state.selectedSeat === code;
+                      return `
+                        <button
+                          ${isOcc ? 'disabled' : `onclick="selectSeat('${code}')"`}
+                          class="h-10 rounded-xl text-xs font-bold transition-all border ${
+                            isOcc
+                              ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed'
+                              : isSel
+                              ? 'bg-kai-primary text-white border-kai-primary shadow-sm scale-105'
+                              : 'bg-white text-kai-dark border-slate-300 hover:border-kai-primary'
+                          }"
+                        >${code}</button>
+                      `;
+                    };
+                    return `
+                      <div class="grid grid-cols-5 gap-2 items-center">
+                        ${seatBtn('A')}
+                        ${seatBtn('B')}
+                        <span class="text-center text-[10px] font-bold text-kai-muted">${r}</span>
+                        ${seatBtn('C')}
+                        ${seatBtn('D')}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-kai-light shrink-0 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-kai-muted">Kursi Dipilih:</span>
+                <span class="font-extrabold text-kai-primary">${state.selectedWagon} / Kursi ${state.selectedSeat}</span>
+              </div>
+              <button onclick="goToScreen('checkout')" class="w-full py-3.5 rounded-xl bg-kai-secondary hover:bg-kai-secondaryHover text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
+                Simpan Kursi &amp; Lanjut
+              </button>
+            </div>
+          `;
+        }
+
+        // 3c. CHECKOUT & METODE PEMBAYARAN
+        case 'checkout': {
+          const methods = [
+            { id: 'kaipay', name: 'KAIPay', desc: 'Saldo Rp250.000' },
+            { id: 'bca', name: 'BCA Virtual Account', desc: 'Otomatis terverifikasi' },
+            { id: 'qris', name: 'QRIS', desc: 'GoPay, OVO, DANA' },
+            { id: 'mandiri', name: 'Mandiri VA', desc: 'Transfer Livin by Mandiri' },
+          ];
+          return `
+            ${renderAppBar('Checkout & Pembayaran', '3/3 • Konfirmasi Pesanan', 'seats')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <!-- Order Summary -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-2">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="text-sm font-bold text-kai-primary">${state.selectedTrain.name}</div>
+                    <div class="text-xs text-kai-muted">${state.origin.name} → ${state.destination.name} • ${state.selectedTrain.dep}</div>
+                  </div>
+                  <span class="text-[11px] font-bold bg-kai-primarySoft text-kai-primary px-2 py-0.5 rounded-lg">${state.selectedSeat}</span>
+                </div>
+                <div class="text-xs text-kai-dark font-medium pt-2 border-t border-kai-light">
+                  Penumpang: ${state.passengerName} (${state.selectedWagon})
+                </div>
+              </div>
+
+              <!-- Railpoin Toggle -->
+              <div class="bg-white rounded-2xl border border-kai-light p-3.5 shadow-card flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-kai-dark">Tukar 250 Railpoin</div>
+                  <div class="text-[11px] text-kai-success font-medium">Potongan langsung Rp25.000</div>
+                </div>
+                <button onclick="state.useRailpoin=!state.useRailpoin; renderMobileScreen(false);" class="w-11 h-6 rounded-full p-0.5 flex items-center transition-colors ${state.useRailpoin ? 'bg-kai-secondary' : 'bg-slate-300'}">
+                  <span class="w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${state.useRailpoin ? 'translate-x-5' : 'translate-x-0'}"></span>
+                </button>
+              </div>
+
+              <!-- Payment Methods -->
+              <div class="space-y-2">
+                <h3 class="text-xs font-bold text-kai-muted uppercase tracking-wider px-1">Pilih Metode Pembayaran</h3>
+                ${methods.map(m => {
+                  const sel = state.paymentMethod === m.id;
+                  return `
+                    <button onclick="state.paymentMethod='${m.id}'; renderMobileScreen(false);" class="w-full bg-white rounded-2xl p-3.5 border-2 flex items-center justify-between text-left transition-all ${sel ? 'border-kai-primary bg-kai-primarySoft/40' : 'border-kai-light'}">
+                      <div>
+                        <div class="text-xs font-bold text-kai-dark">${m.name}</div>
+                        <div class="text-[11px] text-kai-muted">${m.desc}</div>
+                      </div>
+                      <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${sel ? 'border-kai-primary' : 'border-slate-300'}">
+                        ${sel ? '<span class="w-2.5 h-2.5 rounded-full bg-kai-primary"></span>' : ''}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-kai-muted">Harga Tiket</span><span class="font-semibold">${formatRupiah(state.selectedTrain.price)}</span></div>
+                <div class="flex justify-between"><span class="text-kai-muted">Biaya Admin</span><span class="font-semibold text-kai-success">GRATIS</span></div>
+                ${state.useRailpoin ? `<div class="flex justify-between"><span class="text-kai-muted">Diskon Railpoin</span><span class="font-semibold text-kai-success">-${formatRupiah(discount)}</span></div>` : ''}
+                <div class="flex justify-between pt-2 border-t border-kai-light text-sm font-extrabold text-kai-primary">
+                  <span>Total Bayar</span><span>${formatRupiah(total)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-kai-light shrink-0">
+              <button onclick="goToScreen('waiting')" class="w-full py-3.5 rounded-xl bg-kai-secondary hover:bg-kai-secondaryHover text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
+                Konfirmasi Pembayaran
+              </button>
+            </div>
+          `;
+        }
+
+        // 4a. MENUNGGU PEMBAYARAN
+        case 'waiting':
+          return `
+            ${renderAppBar('Menunggu Pembayaran', state.orderId, 'checkout')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <!-- Order Meta Card -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-kai-muted">ID Pesanan</span><span class="font-bold text-kai-dark">${state.orderId}</span></div>
+                <div class="flex justify-between"><span class="text-kai-muted">Status Pesanan</span><span class="font-bold px-2 py-0.5 rounded-full bg-kai-warningSoft text-kai-warning border border-amber-200">Menunggu Pembayaran</span></div>
+              </div>
+
+              <!-- Countdown Card -->
+              <div class="bg-white rounded-2xl border border-kai-light p-5 shadow-card text-center space-y-1.5">
+                <div class="text-xs font-semibold text-kai-muted">Batas waktu pembayaran</div>
+                <div id="${isOverview ? '' : 'liveCountdown'}" class="text-2xl font-extrabold text-kai-secondary tracking-wider tabular-nums">${formatHMS(state.countdownSec)}</div>
+                <div class="text-[11px] text-kai-muted">Selesaikan pembayaran sebelum waktu habis</div>
+              </div>
+
+              <!-- Copyable Nominal & VA Card -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-4">
+                <div>
+                  <div class="text-[11px] text-kai-muted font-medium">Nominal Pembayaran</div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="text-xl font-extrabold text-kai-primary">${formatRupiah(total)}</span>
+                    <button onclick="copyText('${total}', 'Nominal')" class="text-xs font-bold text-kai-secondary bg-orange-50 px-2.5 py-1 rounded-lg">Salin</button>
+                  </div>
+                </div>
+                <div class="border-t border-kai-light pt-3">
+                  <div class="text-[11px] text-kai-muted font-medium">BCA Virtual Account</div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="text-sm font-extrabold text-kai-dark tracking-wider">${state.vaNumber}</span>
+                    <button onclick="copyText('${state.vaNumber.replace(/\s/g,'')}', 'Nomor VA')" class="text-xs font-bold text-kai-primary bg-kai-primarySoft px-2.5 py-1 rounded-lg">Salin</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-kai-light shrink-0 space-y-2">
+              <button onclick="simulatePaymentSuccess()" class="w-full py-3 rounded-xl bg-kai-secondary hover:bg-kai-secondaryHover text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
+                Saya Sudah Bayar
+              </button>
+              <button onclick="goToScreen('tickets')" class="w-full py-3 rounded-xl bg-white border border-kai-primary text-kai-primary font-bold text-sm hover:bg-kai-primarySoft transition-all">
+                Kembali ke Transaksi
+              </button>
+            </div>
+          `;
+
+        // 4b. RIWAYAT TRANSAKSI / TIKET SAYA
+        case 'tickets': {
+          const allTickets = [
+            {
+              id: state.orderId,
+              train: state.selectedTrain.name,
+              route: `${state.origin.code} → ${state.destination.code}`,
+              date: state.date,
+              price: total,
+              status: state.orderStatus === 'berhasil' ? 'Berhasil Dibayar' : 'Menunggu Pembayaran',
+              badgeClass: state.orderStatus === 'berhasil' ? 'bg-emerald-50 text-[#10B981] border-emerald-200' : 'bg-amber-50 text-[#F59E0B] border-amber-200',
+              target: state.orderStatus === 'berhasil' ? 'boarding' : 'waiting',
+            },
+            {
+              id: 'ID-99887766-221100',
+              train: 'Argo Lawu',
+              route: 'GMR → SLO',
+              date: 'Sen, 14 Des 2026',
+              price: 380000,
+              status: 'Berhasil Dibayar',
+              badgeClass: 'bg-emerald-50 text-[#10B981] border-emerald-200',
+              target: 'boarding',
+            },
+          ];
+          const filtered = state.ticketFilter === 'Semua' ? allTickets : allTickets.filter(t => t.status === state.ticketFilter);
+
+          return `
+            ${renderAppBar('Tiket & Transaksi', 'Riwayat pemesanan Anda', 'home')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-3">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${['Semua', 'Menunggu Pembayaran', 'Berhasil Dibayar'].map(f => `
+                  <button onclick="state.ticketFilter='${f}'; renderMobileScreen(false);" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border ${state.ticketFilter === f ? 'bg-kai-primary text-white border-kai-primary' : 'bg-white text-kai-muted border-kai-light'}">${f}</button>
+                `).join('')}
+              </div>
+
+              <div class="space-y-3">
+                ${filtered.map(t => `
+                  <div onclick="goToScreen('${t.target}')" class="bg-white rounded-2xl border border-kai-light p-4 shadow-card cursor-pointer hover:border-kai-primary transition-all space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${t.badgeClass}">${t.status}</span>
+                      <span class="text-[10px] font-semibold text-kai-muted">${t.id}</span>
+                    </div>
+                    <div class="text-sm font-bold text-kai-dark">${t.train}</div>
+                    <div class="text-xs font-semibold text-kai-primary">${t.route} • ${t.date}</div>
+                    <div class="flex items-center justify-between pt-2 border-t border-kai-light">
+                      <span class="text-sm font-extrabold text-kai-secondary">${formatRupiah(t.price)}</span>
+                      <span class="text-xs font-bold text-kai-primary">${t.target === 'boarding' ? 'Lihat E-Ticket →' : 'Bayar →'}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            ${renderBottomNav('tickets')}
+          `;
+        }
+
+        // 5a. E-TICKET / BOARDING PASS
+        case 'boarding':
+          return `
+            ${renderAppBar('E-Boarding Pass', state.orderId, 'tickets')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <div class="bg-white rounded-2xl border border-kai-light shadow-card overflow-hidden">
+                <div class="bg-kai-primary text-white p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] text-indigo-200 font-semibold uppercase tracking-wider">Kereta Api Indonesia</div>
+                    <div class="text-sm font-extrabold mt-0.5">${state.selectedTrain.name}</div>
+                  </div>
+                  <span class="text-[10px] font-bold bg-white/15 px-2.5 py-1 rounded-full">${state.selectedTrain.classType}</span>
+                </div>
+
+                <div class="p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-2xl font-extrabold text-kai-primary">${state.origin.code}</div>
+                    <div class="text-[11px] text-kai-muted">${state.origin.name} • ${state.selectedTrain.dep}</div>
+                  </div>
+                  <div class="flex-1 px-3 border-t-2 border-dashed border-kai-light mx-2"></div>
+                  <div class="text-right">
+                    <div class="text-2xl font-extrabold text-kai-primary">${state.destination.code}</div>
+                    <div class="text-[11px] text-kai-muted">${state.destination.name} • ${state.selectedTrain.arr}</div>
+                  </div>
+                </div>
+
+                <div class="relative border-t-2 border-dashed border-kai-light">
+                  <div class="ticket-notch-left"></div>
+                  <div class="ticket-notch-right"></div>
+                </div>
+
+                <div class="p-4 grid grid-cols-3 gap-2 text-center bg-kai-bg/50">
+                  <div><div class="text-[10px] text-kai-muted">Penumpang</div><div class="text-xs font-bold truncate">${state.passengerName}</div></div>
+                  <div><div class="text-[10px] text-kai-muted">Gerbong</div><div class="text-xs font-bold">${state.selectedWagon}</div></div>
+                  <div><div class="text-[10px] text-kai-muted">Kursi</div><div class="text-xs font-extrabold text-kai-primary">${state.selectedSeat}</div></div>
+                </div>
+
+                <div class="p-4 text-center space-y-3 border-t border-kai-light">
+                  ${getQRCodeSVG()}
+                  ${getBarcodeSVG()}
+                  <div class="text-xs font-extrabold tracking-[0.22em] text-kai-dark">KAI-8829XJ</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="showToast('E-Ticket PDF berhasil diunduh!')" class="py-3 rounded-xl bg-kai-secondary text-white font-bold text-xs shadow-sm">Download PDF</button>
+                <button onclick="showToast('Tautan boarding pass dibagikan!')" class="py-3 rounded-xl bg-kai-primary text-white font-bold text-xs shadow-sm">Bagikan</button>
+              </div>
+              <button onclick="goToScreen('travelinfo')" class="w-full py-2.5 rounded-xl bg-kai-primarySoft text-kai-primary font-bold text-xs">
+                Lihat Status &amp; Info Perjalanan →
+              </button>
+            </div>
+            ${renderBottomNav('tickets')}
+          `;
+
+        // 5b. INFO PERJALANAN & STATUS KERETA
+        case 'travelinfo': {
+          const timeline = [
+            { station: 'Stasiun Gambir (GMR)', time: '09:00 WIB', info: 'Peron 2 • Berangkat tepat waktu', status: 'done' },
+            { station: 'Stasiun Bekasi (BKS)', time: '09:32 WIB', info: 'Peron 4 • Posisi kereta saat ini', status: 'active' },
+            { station: 'Stasiun Cimahi (CMI)', time: '11:45 WIB', info: 'Peron 1 • Estimasi tiba', status: 'pending' },
+            { station: 'Stasiun Bandung (BD)', time: '12:05 WIB', info: 'Peron 3 • Stasiun tujuan akhir', status: 'pending' },
+          ];
+          return `
+            ${renderAppBar('Info Perjalanan', `${state.selectedTrain.name} (${state.selectedTrain.code})`, 'boarding')}
+            <div class="flex-1 overflow-y-auto phone-scroll p-4 space-y-4">
+              <!-- Live Status Banner -->
+              <div class="bg-kai-successSoft border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-kai-success animate-pulse"></span>
+                  <div>
+                    <div class="text-xs font-extrabold text-kai-success">Tepat Waktu (On Time)</div>
+                    <div class="text-[11px] text-emerald-700">Cuaca cerah • Kecepatan 95 km/jam</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vertical Journey Timeline -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card">
+                <h3 class="text-xs font-bold text-kai-dark uppercase tracking-wider mb-4">Status Perjalanan Kereta</h3>
+                <div class="space-y-5 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-kai-light">
+                  ${timeline.map(item => `
+                    <div class="flex items-start gap-3.5 relative">
+                      <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center z-10 ${
+                        item.status === 'done'
+                          ? 'bg-kai-success text-white'
+                          : item.status === 'active'
+                          ? 'bg-kai-primary text-white ring-4 ring-indigo-100'
+                          : 'bg-white border-2 border-slate-300'
+                      }">
+                        ${item.status === 'done' ? '✓' : item.status === 'active' ? '•' : ''}
+                      </span>
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-bold ${item.status === 'pending' ? 'text-kai-muted' : 'text-kai-dark'}">${item.station}</span>
+                          <span class="text-[11px] font-bold text-kai-primary">${item.time}</span>
+                        </div>
+                        <p class="text-[11px] text-kai-muted mt-0.5">${item.info}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Travel Requirements Tips -->
+              <div class="bg-white rounded-2xl border border-kai-light p-4 shadow-card space-y-2">
+                <h3 class="text-xs font-bold text-kai-dark uppercase tracking-wider">Tips &amp; Persyaratan</h3>
+                <ul class="text-[11px] text-kai-muted space-y-1.5 list-disc pl-4">
+                  <li>Harap tiba di stasiun minimal <strong>30 menit</strong> sebelum keberangkatan.</li>
+                  <li>Siapkan <strong>E-Boarding Pass</strong> &amp; KTP/identitas asli.</li>
+                  <li>Maksimal bagasi gratis <strong>20 kg</strong> per penumpang.</li>
+                </ul>
+              </div>
+            </div>
+            ${renderBottomNav('travelinfo')}
+          `;
+        }
+      }
+    }
+
+    // ---------- Interaction Handlers ----------
+    function goToScreen(screenId) {
+      state.currentScreen = screenId;
+      clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+
+      if (state.viewMode !== 'mobile') {
+        setViewMode('mobile');
+        return;
+      }
+
+      renderMobileScreen(true);
+      renderModulePills();
+      renderQuickScreenList();
+
+      if (screenId === 'waiting') {
+        state.countdownTimer = setInterval(() => {
+          if (state.countdownSec > 0) {
+            state.countdownSec--;
+            const el = document.getElementById('liveCountdown');
+            if (el) el.textContent = formatHMS(state.countdownSec);
+          }
+        }, 1000);
+      }
+    }
+
+    function setServiceType(type) {
+      state.serviceType = type;
+      renderMobileScreen(false);
+    }
+
+    function swapRoute() {
+      const tmp = state.origin;
+      state.origin = state.destination;
+      state.destination = tmp;
+      renderMobileScreen(false);
+      showToast(`Rute ditukar: ${state.origin.code} → ${state.destination.code}`);
+    }
+
+    function applyQuickRoute(o, on, d, dn) {
+      state.origin = { code: o, name: on };
+      state.destination = { code: d, name: dn };
+      renderMobileScreen(false);
+      showToast(`Rute dipilih: ${on} → ${dn}`);
+    }
+
+    function setScheduleFilter(filter) {
+      state.scheduleFilter = filter;
+      renderMobileScreen(false);
+    }
+
+    function selectTrain(trainId) {
+      const found = TRAINS.find(t => t.id === trainId);
+      if (found) state.selectedTrain = found;
+      goToScreen('passenger');
+    }
+
+    function selectSeat(code) {
+      state.selectedSeat = code;
+      renderMobileScreen(false);
+      showToast(`Kursi ${state.selectedWagon} / ${code} dipilih`);
+    }
+
+    function simulatePaymentSuccess() {
+      state.orderStatus = 'berhasil';
+      showToast('Pembayaran berhasil dikonfirmasi!');
+      goToScreen('boarding');
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const mobileSec = document.getElementById('mobileViewSection');
+      const overviewSec = document.getElementById('overviewSection');
+      const btnMobile = document.getElementById('btnModeMobile');
+      const btnOverview = document.getElementById('btnModeOverview');
+
+      if (mode === 'mobile') {
+        mobileSec.classList.remove('hidden');
+        overviewSec.classList.add('hidden');
+        btnMobile.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-kai-primary text-white shadow-sm';
+        btnOverview.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-kai-muted hover:text-kai-primary';
+        renderMobileScreen(true);
+        renderModulePills();
+        renderQuickScreenList();
+      } else {
+        mobileSec.classList.add('hidden');
+        overviewSec.classList.remove('hidden');
+        btnOverview.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-kai-primary text-white shadow-sm';
+        btnMobile.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-kai-muted hover:text-kai-primary';
+        renderOverviewGrid();
+      }
+    }
+
+    // ---------- Rendering ----------
+    function renderMobileScreen(animate = true) {
+      const root = document.getElementById('mobileScreenRoot');
+      root.innerHTML = `<div class="flex-1 flex flex-col overflow-hidden ${animate ? 'screen-enter' : ''}">${getScreenHTML(state.currentScreen, false)}</div>`;
+      const badge = document.getElementById('screenCounterBadge');
+      if (badge) badge.textContent = state.currentScreen;
+    }
+
+    function renderModulePills() {
+      const bar = document.getElementById('modulePillBar');
+      const currentMeta = SCREENS.find(s => s.id === state.currentScreen);
+      const activeMod = currentMeta ? currentMeta.module : 1;
+      bar.innerHTML = MODULES.map(m => `
+        <button
+          onclick="goToScreen('${m.screen}')"
+          class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all border ${
+            activeMod === m.id
+              ? 'bg-kai-primary text-white border-kai-primary shadow-sm'
+              : 'bg-white text-kai-muted border-kai-light hover:border-kai-primary hover:text-kai-primary'
+          }"
+        >${m.label}</button>
+      `).join('');
+    }
+
+    function renderQuickScreenList() {
+      const list = document.getElementById('quickScreenList');
+      list.innerHTML = SCREENS.map(s => `
+        <button
+          onclick="goToScreen('${s.id}')"
+          class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+            state.currentScreen === s.id
+              ? 'bg-kai-primary text-white shadow-sm'
+              : 'bg-kai-bg text-kai-dark hover:bg-kai-primarySoft hover:text-kai-primary'
+          }"
+        >
+          <span>${s.label}</span>
+          ${state.currentScreen === s.id ? '<span class="w-1.5 h-1.5 rounded-full bg-kai-secondary"></span>' : ''}
+        </button>
+      `).join('');
+    }
+
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overviewGrid');
+      grid.innerHTML = SCREENS.map(s => `
+        <button onclick="goToScreen('${s.id}')" class="overview-card text-left group flex flex-col gap-2">
+          <div class="overview-card-wrap shadow-card">
+            <div class="overview-frame bg-kai-bg flex flex-col overflow-hidden" data-overview-scale>
+              ${getScreenHTML(s.id, true)}
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-kai-dark group-hover:text-kai-primary">${s.label}</span>
+            <span class="text-[11px] font-bold text-kai-secondary opacity-0 group-hover:opacity-100 transition-opacity">Buka →</span>
+          </div>
+        </button>
+      `).join('');
+      scaleOverviewFrames();
+    }
+
+    function scaleOverviewFrames() {
+      document.querySelectorAll('.overview-card-wrap').forEach(wrap => {
+        const frame = wrap.querySelector('[data-overview-scale]');
+        if (frame) frame.style.transform = `scale(${wrap.clientWidth / 390})`;
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.viewMode === 'overview') scaleOverviewFrames();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMobileScreen();
+      renderModulePills();
+      renderQuickScreenList();
+    });
+  </script>
+</body>
+</html>
